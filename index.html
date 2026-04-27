@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PvZ Ultimate Editor | Dev Edition</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #38bdf8;
+            --secondary: #818cf8;
+            --accent: #f43f5e;
+            --warning: #f59e0b;
+            --text: #f1f5f9;
+        }
+
+        body { 
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; 
+            background: var(--bg); 
+            color: var(--text); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-image: radial-gradient(circle at 50% 50%, #1e293b 0%, #0f172a 100%);
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); 
+            width: 100%;
+            max-width: 480px; 
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        h2 { 
+            color: var(--primary); 
+            text-align: center; 
+            margin-bottom: 30px; 
+            font-size: 26px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+
+        .section { 
+            margin-bottom: 20px; 
+            padding: 20px; 
+            background: rgba(15, 23, 42, 0.6); 
+            border-radius: 12px; 
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--secondary); font-size: 14px; }
+
+        input[type="file"] {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            color: #94a3b8;
+            border: 1px dashed var(--secondary);
+            box-sizing: border-box;
+        }
+
+        input[type="number"], select { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 10px; 
+            background: #0f172a; 
+            border: 1px solid #334155; 
+            color: white; 
+            border-radius: 8px; 
+            box-sizing: border-box;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        .info-box { 
+            background: rgba(56, 189, 248, 0.1); 
+            padding: 15px; 
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--primary);
+            font-family: monospace;
+        }
+
+        .val-highlight { color: var(--accent); font-size: 18px; font-weight: bold; }
+
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            background: linear-gradient(135deg, var(--primary), var(--secondary)); 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            color: white;
+            font-size: 16px;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.3);
+            margin-top: 10px;
+        }
+
+        button:hover { 
+            transform: translateY(-2px); 
+            filter: brightness(1.1);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+        }
+
+        .note { font-size: 12px; color: #94a3b8; margin-top: 15px; text-align: center; line-height: 1.5; }
+        .warning-text { color: var(--warning); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>PvZ Editor <small style="font-size: 12px; color: var(--text);">v2.7</small></h2>
+    
+    <div class="section">
+        <label>🔧 1. CHỌN CHẾ ĐỘ</label>
+        <select id="mode">
+            <option value="money">💰 Tiền vàng (userX.dat)</option>
+            <option value="sun">☀️ Mặt trời (gameX.dat)</option>
+        </select>
+        
+        <label>📂 2. TẢI FILE DATA</label>
+        <input type="file" id="fileInput">
+    </div>
+
+    <div id="detectSection" style="display:none;" class="section" style="border-color: var(--warning);">
+        <label class="warning-text">🔍 3. NHẬP SỐ SUN HIỆN TẠI ĐỂ DÒ:</label>
+        <input type="number" id="detectValue" placeholder="Ví dụ: Bạn đang có 75 sun...">
+        <p class="note" style="text-align: left; margin-top: 5px;">* Mẹo: Vào game, trồng cây rồi nhấn 'Save and Quit' để lấy số Sun mới nhất.</p>
+    </div>
+
+    <div id="editSection" style="display:none;" class="section">
+        <div class="info-box">
+            🎯 Trạng thái: <span id="statusInfo" class="val-highlight">Đang chờ...</span>
+        </div>
+        
+        <label>🚀 4. GIÁ TRỊ MUỐN THAY ĐỔI:</label>
+        <input type="number" id="newValue" value="999990">
+        
+        <button id="downloadBtn">THỰC THI & TẢI FILE MOD</button>
+    </div>
+
+    <div class="note">
+        Thiết kế cho dân <b>Software Engineering Dev</b><br>
+        Hỗ trợ mọi phiên bản PvZ (PopCap, GOTY, Steam, Mod)
+    </div>
+</div>
+
+<script>
+    let currentBuffer = null;
+    let currentFileName = "";
+    let foundOffset = -1;
+
+    const fileInput = document.getElementById('fileInput');
+    const modeSelect = document.getElementById('mode');
+    const detectSection = document.getElementById('detectSection');
+    const detectValueInput = document.getElementById('detectValue');
+    const editSection = document.getElementById('editSection');
+    const statusInfo = document.getElementById('statusInfo');
+    const newValueInput = document.getElementById('newValue');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    // Hàm thực hiện quét (Scan) dữ liệu nhị phân
+    function runScanner() {
+        if (!currentBuffer) return;
+        const view = new DataView(currentBuffer);
+        const mode = modeSelect.value;
+        foundOffset = -1;
+
+        if (mode === 'money') {
+            // Đối với tiền, địa chỉ luôn mặc định là 0x08 (Little Endian)
+            foundOffset = 0x08; 
+            if (foundOffset + 4 <= view.byteLength) {
+                let rawVal = view.getUint32(foundOffset, true);
+                statusInfo.innerText = (rawVal * 10).toLocaleString() + " $ (Tại 0x08)";
+                editSection.style.display = 'block';
+            }
+        } else {
+            // Đối với Sun, thực hiện Brute-force tìm giá trị người dùng nhập
+            const targetSun = parseInt(detectValueInput.value);
+            if (isNaN(targetSun) || targetSun < 0) {
+                statusInfo.innerText = "Hãy nhập số sun...";
+                editSection.style.display = 'none';
+                return;
+            }
+
+            // Quét qua từng byte của file
+            for (let i = 0; i < view.byteLength - 4; i++) {
+                if (view.getUint32(i, true) === targetSun) {
+                    foundOffset = i;
+                    break; 
+                }
+            }
+
+            if (foundOffset !== -1) {
+                statusInfo.innerText = "Tìm thấy Sun tại: 0x" + foundOffset.toString(16).toUpperCase();
+                editSection.style.display = 'block';
+            } else {
+                statusInfo.innerText = "Không tìm thấy số " + targetSun;
+                editSection.style.display = 'none';
+            }
+        }
+    }
+
+    // Sự kiện khi người dùng chọn file
+    fileInput.onchange = (e) => {
+        const file = e.target.files[0];
+        if(!file) return;
+        currentFileName = file.name;
+        
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            currentBuffer = event.target.result;
+            detectSection.style.display = (modeSelect.value === 'sun') ? 'block' : 'none';
+            runScanner();
+        };
+        reader.readAsArrayBuffer(file);
+    };
+
+    // Sự kiện thay đổi chế độ (Tiền/Sun)
+    modeSelect.onchange = () => {
+        detectSection.style.display = (modeSelect.value === 'sun') ? 'block' : 'none';
+        runScanner();
+    };
+    
+    // Khi người dùng đang gõ số Sun để dò
+    detectValueInput.oninput = runScanner;
+
+    // Logic Tải file Mod về máy
+    downloadBtn.onclick = () => {
+        if (foundOffset === -1 || !currentBuffer) return;
+        const view = new DataView(currentBuffer);
+        const val = parseInt(newValueInput.value);
+
+        if (modeSelect.value === 'money') {
+            view.setUint32(foundOffset, Math.floor(val / 10), true);
+        } else {
+            view.setUint32(foundOffset, val, true);
+        }
+
+        const blob = new Blob([currentBuffer], {type: 'application/octet-stream'});
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "mod_" + currentFileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }, 100);
+    };
+</script>
+
+</body>
+</html>
